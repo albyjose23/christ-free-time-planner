@@ -310,10 +310,19 @@ def get_weather():
 
 # ----- Gemini AI helper ----------
 def ask_gemini(api_key, prompt):
+    import time
     from google import genai
     client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-    return response.text
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
+            return response.text
+        except Exception as e:
+            if "503" in str(e) and attempt < 2:
+                time.sleep(3)
+            else:
+                raise
+    return ""
 
 
 # ----- Simple Recommendation Logic -------
