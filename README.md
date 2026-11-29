@@ -49,4 +49,4 @@ Optional secret for the AI Coach: `GEMINI_API_KEY`.
 - Data is stored in SQLite, which may reset when the free Streamlit app restarts.
 
 ## Live App
-https://YOUR-APP-NAME.streamlit.app
+https://christ-freetime-planner.streamlit.app/
