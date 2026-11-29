@@ -312,7 +312,7 @@ def get_weather():
 def ask_gemini(api_key, prompt):
     from google import genai
     client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
     return response.text
 
 
@@ -774,9 +774,9 @@ def page_planner(S, now, today, w):
 
 
 def page_coach(S, now, today, w, ai_key):
-    section("Gemini AI Coach", "Study and free-time plans tailored to your timetable, tasks and live weather")
+    section("✨ Gemini AI Coach", "Study and free-time plans tailored to your timetable, tasks and live weather")
     if not ai_key:
-        st.markdown('<div class="note">Paste your Gemini API key</div>', unsafe_allow_html=True)
+        st.markdown('<div class="note">🔑 Paste your Gemini API key in the sidebar to use the AI Coach.</div>', unsafe_allow_html=True)
 
     tasks = query_df("SELECT * FROM tasks WHERE sid=? AND status='Pending' ORDER BY due", (S["id"],))
     slots = day_free(S, DAYS[today.weekday()], now.hour * 60 + now.minute)
@@ -862,7 +862,7 @@ def page_analytics(S, today):
         kpi(cols[0], "Activities done", len(dn), "total completed")
         kpi(cols[1], "Time spent", fdur(int(dn["minutes"].sum())) if len(dn) else "0 min", "on activities")
         kpi(cols[2], "Completion rate", f"{rate}%", "done vs planned")
-        kpi(cols[3], "Top category", dn["category"].mode()[0] if len(dn) else "-", "")
+        kpi(cols[3], "Top category", str(dn["category"].mode()[0]) if len(dn) else "-", "")
         st.write("")
 
         if dn.empty:
@@ -872,14 +872,14 @@ def page_analytics(S, today):
             with a:
                 st.markdown("##### Minutes by category")
                 g = dn.groupby("category")["minutes"].sum().sort_values()
-                bar_colors = [CATS[k] for k in g.index]
-                fig = go.Figure(go.Bar(x=g.values, y=g.index, orientation="h", marker_color=bar_colors))
+                bar_colors = [CATS.get(k, LILAC) for k in g.index]
+                fig = go.Figure(go.Bar(x=list(g.values), y=list(g.index), orientation="h", marker_color=bar_colors))
                 st.plotly_chart(style_fig(fig, 300), use_container_width=True, config={"displayModeBar": False})
             with b:
                 st.markdown("##### Indoor vs outdoor")
                 g = dn.groupby("kind")["minutes"].sum()
                 pie_colors = [INDOOR_C if k == "Indoor" else OUTDOOR_C for k in g.index]
-                fig = go.Figure(go.Pie(labels=g.index, values=g.values, hole=0.6, marker=dict(colors=pie_colors)))
+                fig = go.Figure(go.Pie(labels=list(g.index), values=list(g.values), hole=0.6, marker=dict(colors=pie_colors)))
                 st.plotly_chart(style_fig(fig, 300), use_container_width=True, config={"displayModeBar": False})
             st.download_button("⬇️ Download activity report (CSV)", log.to_csv(index=False), "activity_report.csv", "text/csv")
 
@@ -889,18 +889,18 @@ def page_analytics(S, today):
         cols = st.columns(3, gap="large")
         kpi(cols[0], "Sample responses", len(s), "simulated data")
         kpi(cols[1], "Avg free time / day", f"{s['free_hours'].mean():.1f} h", "per student")
-        kpi(cols[2], "Most common activity", s["common"].mode()[0] if len(s) else "-", "")
+        kpi(cols[2], "Most common activity", str(s["common"].mode()[0]) if len(s) else "-", "")
         st.write("")
         a, b = st.columns(2, gap="large")
         with a:
             st.markdown("##### Popular activities")
             g = s["common"].value_counts().head(8)[::-1]
-            fig = go.Figure(go.Bar(x=g.values, y=g.index, orientation="h", marker_color=LILAC))
+            fig = go.Figure(go.Bar(x=list(g.values), y=list(g.index), orientation="h", marker_color=LILAC))
             st.plotly_chart(style_fig(fig, 300), use_container_width=True, config={"displayModeBar": False})
         with b:
             st.markdown("##### Average free hours by department")
             g = s.groupby("dept")["free_hours"].mean().round(1).sort_values()
-            fig = go.Figure(go.Bar(x=g.values, y=g.index, orientation="h", marker_color=GOLD))
+            fig = go.Figure(go.Bar(x=list(g.values), y=list(g.index), orientation="h", marker_color=GOLD))
             st.plotly_chart(style_fig(fig, 300), use_container_width=True, config={"displayModeBar": False})
 
 
@@ -910,9 +910,9 @@ today = now.date()
 w = get_weather()
 
 PAGES = {
-    "Dashboard": "", "Student Profile": "", "My Timetable": "",
-    "Free-Time Finder": "", "Campus Activities": "", "Recommendations": "",
-    "AI Coach": "", "Daily Planner": "", "Analytics & report": ""
+    "Dashboard": "🏠", "Student Profile": "👤", "My Timetable": "📅",
+    "Free-Time Finder": "⏱️", "Campus Activities": "🏟️", "Recommendations": "✨",
+    "AI Coach": "🤖", "Daily Planner": "🗓️", "Analytics & Report": "📊"
 }
 
 with st.sidebar:
