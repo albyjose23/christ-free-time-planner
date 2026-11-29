@@ -312,14 +312,14 @@ def get_weather():
 def ask_gemini(api_key, prompt):
     import time
     from google import genai
-    client = genai.Client(api_key=api_key)
-    for attempt in range(3):
+    client = genai.Client(api_key=api_key, http_options={"timeout": 30000})
+    for attempt in range(2):
         try:
             response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
             return response.text
         except Exception as e:
-            if "503" in str(e) and attempt < 2:
-                time.sleep(3)
+            if "503" in str(e) and attempt < 1:
+                time.sleep(2)
             else:
                 raise
     return ""
