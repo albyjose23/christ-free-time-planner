@@ -312,18 +312,20 @@ def get_weather():
 def ask_gemini(api_key, prompt):
     import time
     from google import genai
-    client = genai.Client(api_key=api_key, http_options={"timeout": 30000})
-    for attempt in range(2):
-        try:
-            response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-            return response.text
-        except Exception as e:
-            if "503" in str(e) and attempt < 1:
-                time.sleep(2)
-            else:
-                raise
-    return ""
-
+    client = genai.Client(api_key=api_key)
+    models = ["gemini-3.5-flash-lite", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
+    last_error = None
+    for name in models:
+        for attempt in range(2):
+            try:
+                return client.models.generate_content(model=name, contents=prompt).text
+            except Exception as e:
+                last_error = e
+                if "503" in str(e) or "429" in str(e):
+                    time.sleep(2)
+                else:
+                    break
+    raise last_error
 
 # ----- Simple Recommendation Logic -------
 def get_score(item):
